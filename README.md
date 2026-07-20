@@ -1,298 +1,375 @@
-
-# TerraMove AI - Terrain Mobility Modeling Platform
-
-A production-ready geospatial intelligence platform for simulating and optimizing vehicle movement across complex terrain using GIS, remote sensing, and terrain-aware cost modeling.
-
-## 🎯 Overview
-
-TerraMove AI models **true terrain-aware mobility** beyond traditional road-centric navigation. It integrates elevation data, terrain analysis, and vehicle profiles to calculate optimal routes considering:
-
-- **Elevation & Slope**: DEM data from NASA SRTM API
-- **Terrain Roughness**: Land cover classification
-- **Vehicle Profiles**: Light vehicles, heavy trucks, armored vehicles, emergency response
-- **Scenario Simulation**: Flood conditions, landslides, infrastructure failure
-- **Cost Optimization**: A* pathfinding with terrain-aware cost surfaces
-
-## 🏗️ Architecture
-
-### Frontend Stack
-- **React 18** with TypeScript
-- **Leaflet** for GIS visualization
-- **Zustand** for centralized state management
-- **Zod** for input validation
-- **Tailwind CSS** for styling
-- **Vite** for fast builds
-- **Sonner** for notifications
-
-### API Integration (Free & Open)
-- **OpenStreetMap**: Base maps and geocoding
-- **NASA SRTM / Copernicus DEM**: Elevation data
-- **Open-Meteo**: Weather data (no API key needed)
-- **OSRM**: Routing engine fallback
-
-### Security First
-- DOMPurify for XSS prevention
-- Input validation with Zod schemas
-- Rate limiting on API calls
-- No sensitive data in frontend
-- Environment-based configuration
-
-### Folder Structure
-```
-src/
-├── app/                    # Main application component
-├── components/             # Reusable UI components
-├── features/              # Feature modules
-│   ├── gis/              # GIS visualization (Leaflet)
-│   ├── routing/          # Route calculation
-│   ├── simulation/       # Scenario simulation
-│   └── analytics/        # Analytics dashboard
-├── services/             # API layer
-│   ├── api.ts           # Centralized API calls
-│   └── routing.ts       # A* algorithm
-├── store/               # Zustand state management
-├── types/               # TypeScript type definitions
-├── utils/               # Utility functions
-├── security/            # Security utilities
-├── config/              # Configuration
-└── styles/              # Tailwind & CSS
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 16+
-- npm or yarn
-
-### Installation
-
-```bash
-# 1. Install dependencies
-npm install --legacy-peer-deps
-
-# 2. Create .env file
-cp .env.example .env
-
-# 3. Start development server
-npm run dev
-```
-
-Visit `http://localhost:5173`
-
-### Production Build
-
-```bash
-npm run build
-npm run preview
-```
-
-## 📦 Key Components
-
-### 1. GIS Map Engine (`src/features/gis/MapCanvas.tsx`)
-- Real-time Leaflet map with OSM tiles
-- Layer control (DEM, slope, cost surface)
-- Point selection for route start/end
-- Route visualization with markers
-
-### 2. Routing Service (`src/services/routing.ts`)
-- A* pathfinding algorithm
-- Vehicle profile constraints
-- Terrain cost surface integration
-- Alternative route generation
-
-### 3. State Management (`src/store/gis.ts`)
-- Centralized GIS state
-- Map interactions
-- Route data
-- Vehicle and scenario selection
-
-### 4. API Service (`src/services/api.ts`)
-- Elevation data (SRTM)
-- Weather information
-- Geocoding (OSM Nominatim)
-- Built-in caching
-- Rate limiting
-
-### 5. Security Layer (`src/security/index.ts`)
-- Input sanitization
-- CSRF protection
-- Rate limiting
-- Cookie management
-- Zod validation schemas
-
-## 🔐 Security Features
-
-✅ **Frontend Security**
-- DOMPurify for HTML sanitization
-- No secrets in frontend code
-- Zod runtime validation
-- Rate limiting on API calls
-- CSRF token support
-
-✅ **Data Protection**
-- Environment variables for configuration
-- Secure cookie handling
-- Input bounds checking
-- File upload validation
-
-✅ **API Security**
-- Centralized API layer
-- Request timeout handling
-- Response caching
-- Error handling without exposing internals
-
-## 📊 Types & Data Models
-
-All TypeScript types are defined in `src/types/index.ts`:
-
-```typescript
-// Core types
-- Coordinates: { lat, lng }
-- VehicleProfile: { name, type, baseSpeed, maxSlope, ... }
-- Route: { startPoint, endPoint, path, distance, ... }
-- Scenario: { type, name, costModifiers, ... }
-- CostSurface: { id, name, data, metadata, ... }
-- RouteAnalytics: { elevationProfile, costBreakdown, ... }
-```
-
-## 🛣️ Route Calculation Flow
-
-1. **User Input**: Select start & end points on map
-2. **Elevation Fetch**: Get DEM data from SRTM API
-3. **A* Search**: Calculate optimal path considering:
-   - Terrain costs
-   - Vehicle constraints
-   - Scenario modifiers
-4. **Output**: Route with metrics (distance, time, difficulty, fuel)
-
-## 🎮 Vehicle Profiles
-
-```typescript
-- Light Vehicle: Fast, slope-tolerant, low fuel (1.0x base cost)
-- Heavy Truck: Slower, slope-limited, high fuel (0.65x speed)
-- Armored Vehicle: Moderate speed, rugged terrain (0.85x speed)
-- Emergency Response: High speed, flexible terrain (1.15x speed)
-```
-
-## 🌍 Scenario Types
-
-- **Normal**: Standard terrain conditions
-- **Flood**: Water bodies reduce traversability
-- **Landslide**: Steep slopes become dangerous
-- **Snow**: Winter conditions reduce traction
-- **Infrastructure**: Roads/bridges unavailable
-
-## 📈 Analytics Dashboard
-
-Shows for calculated routes:
-- Distance & estimated travel time
-- Elevation gain/loss
-- Fuel requirements
-- Terrain difficulty score (0-100)
-- Cost breakdown by terrain type
-- Elevation profile chart
-
-## 🔧 Configuration
-
-All configuration lives in `src/config/index.ts`:
-
-```typescript
-CONFIG.API         // API endpoints (SRTM, Open-Meteo, etc.)
-CONFIG.MAP         // Map defaults (center, zoom, bounds)
-CONFIG.GIS         // GIS processing parameters
-CONFIG.ROUTING     // A* algorithm limits
-CONFIG.SECURITY    // Rate limiting, max distances
-CONFIG.CACHE       // Cache sizes and durations
-```
-
-## 🧪 Testing
-
-```bash
-# Type checking
-npm run type-check
-
-# Linting
-npm run lint
-
-# Build validation
-npm run build
-```
-
-## 📱 Performance Targets
-
-- Map load: < 3 seconds
-- Route calculation: < 10 seconds
-- API response: < 500ms (cached)
-- Bundle size: ~470KB (production)
-
-## 🚨 Known Limitations
-
-- OSRM routing engine has 1000km limit
-- SRTM elevation data has ~90m resolution
-- Open-Meteo forecast API (not real-time)
-- A* algorithm: max 10,000 iterations MVP
-
-## 🔮 Future Enhancements
-
-- [ ] Real-time satellite ingestion
-- [ ] WebSocket for collaborative routing
-- [ ] 3D terrain visualization
-- [ ] Machine learning for mobility prediction
-- [ ] Drone data integration
-- [ ] Offline tile caching
-- [ ] Custom vehicle profile editor
-- [ ] Advanced scenario simulation engine
-
-## 📝 Development Guide
-
-### Adding a New Feature
-
-1. Create directory in `src/features/[feature-name]`
-2. Add types to `src/types/index.ts`
-3. Create service in `src/services/` if needed
-4. Create Zustand store actions if needed
-5. Build UI components
-6. Import and integrate in `App.tsx`
-
-### Adding API Integration
-
-1. Add endpoint to `src/config/index.ts`
-2. Create method in `src/services/api.ts`
-3. Add Zod validation schema in `src/security/index.ts`
-4. Call from service/component with error handling
-5. Add to cache if applicable
-
-## 🐛 Troubleshooting
-
-**Map not rendering?**
-- Check Leaflet CSS is imported in `src/styles/tailwind.css`
-- Verify container has height in DOM
-
-**API calls failing?**
-- Check network tab for CORS issues
-- Verify API endpoints in `src/config/index.ts`
-- Check rate limiting isn't triggered
-
-**Route calculation slow?**
-- Increase A* iteration limit in CONFIG
-- Reduce elevation sampling interval
-- Use cached elevation data
-
-## 📄 License
-
-See [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for dependencies and attributions.
-
-## 🤝 Contributing
-
-This is a production reference implementation. For modifications:
-
-1. Follow TypeScript strict mode
-2. Add Zod validation for external inputs
-3. Keep security-first approach
-4. Document new features in README
-5. Test build before committing
+# 🛰️ TerraMove AI – Terrain Mobility Modeling Platform
+
+<p align="center">
+  <strong>An AI-powered geospatial intelligence platform for terrain-aware routing, mobility analysis, and operational planning.</strong>
+</p>
+
+<p align="center">
+  <a href="https://syedtwasti.github.io/Pakistan-Terrain-Mobility-Modelling/">
+    <img src="https://img.shields.io/badge/Live-Demo-success?style=for-the-badge" />
+  </a>
+  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-61DAFB?style=for-the-badge&logo=react" />
+  <img src="https://img.shields.io/badge/GIS-Leaflet-199900?style=for-the-badge&logo=leaflet" />
+  <img src="https://img.shields.io/badge/Routing-A*%20Algorithm-orange?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/GeoAI-Terrain%20Mobility-blueviolet?style=for-the-badge" />
+</p>
 
 ---
 
-**Built with security, modularity, and scalability in mind.**
-  
+## 🌐 Live Demo
+
+🔗 **https://syedtwasti.github.io/Pakistan-Terrain-Mobility-Modelling/**
+
+---
+
+## 📸 Platform Preview
+
+<p align="center">
+  <img src="image.png" width="1000" alt="TerraMove AI Dashboard">
+</p>
+
+---
+
+# 📖 Overview
+
+**TerraMove AI** is an advanced **terrain mobility modeling platform** that combines GIS, remote sensing, terrain analysis, and intelligent routing to simulate vehicle movement across challenging landscapes.
+
+Unlike conventional navigation systems that rely primarily on road networks, TerraMove AI evaluates terrain characteristics—including elevation, slope, land cover, weather, and environmental scenarios—to determine the safest and most efficient routes for different vehicle types.
+
+Designed for defense, disaster response, logistics, infrastructure planning, and emergency operations, TerraMove AI delivers real-time terrain intelligence through an interactive Web GIS interface.
+
+---
+
+# ✨ Key Features
+
+### 🗺 Terrain-Aware Routing
+
+Generate optimal routes using terrain-aware cost modeling that considers:
+
+- Elevation
+- Slope
+- Surface roughness
+- Land cover
+- Vehicle capabilities
+
+---
+
+### 🚙 Multiple Vehicle Profiles
+
+Simulate mobility for various vehicle categories including:
+
+- Light Vehicles
+- Heavy Trucks
+- Armored Vehicles
+- Emergency Response Units
+
+Each profile includes unique mobility constraints such as speed, fuel efficiency, and maximum traversable slope.
+
+---
+
+### 🌍 GIS Visualization
+
+Interactive mapping powered by Leaflet featuring:
+
+- Dynamic routing
+- Terrain overlays
+- Elevation visualization
+- Route markers
+- Layer controls
+
+---
+
+### 🛰 Terrain Intelligence
+
+Integrates elevation and environmental datasets including:
+
+- NASA SRTM DEM
+- Copernicus DEM
+- OpenStreetMap
+- Open-Meteo Weather
+
+to produce realistic terrain-aware mobility assessments.
+
+---
+
+### 🌧 Scenario Simulation
+
+Analyze mobility under different operational conditions including:
+
+- Floods
+- Landslides
+- Snow
+- Infrastructure failures
+- Normal terrain conditions
+
+---
+
+### 📊 Route Analytics
+
+Each calculated route includes:
+
+- Travel distance
+- Estimated travel time
+- Fuel consumption
+- Elevation gain/loss
+- Terrain difficulty score
+- Cost breakdown
+- Elevation profile
+
+---
+
+# ⚙️ System Architecture
+
+```text
+               User Input
+                    │
+                    ▼
+         React + TypeScript Frontend
+                    │
+             GIS Interaction Layer
+                    │
+        ┌───────────┼────────────┐
+        ▼           ▼            ▼
+ OpenStreetMap   NASA SRTM   Open-Meteo
+        │           │            │
+        └───────────┼────────────┘
+                    ▼
+        Terrain Processing Engine
+                    │
+            Cost Surface Generator
+                    │
+                    ▼
+          A* Route Optimization
+                    │
+                    ▼
+       Interactive GIS Dashboard
+```
+
+---
+
+# 🔍 How TerraMove AI Works
+
+## 1. User Input
+
+Users select start and destination points directly on the interactive GIS map.
+
+---
+
+## 2. Terrain Data Collection
+
+The platform retrieves real-time elevation and environmental information from multiple public geospatial services.
+
+---
+
+## 3. Terrain Processing
+
+The system generates a terrain cost surface by analyzing:
+
+- Elevation
+- Terrain slope
+- Surface roughness
+- Vehicle characteristics
+- Active environmental scenario
+
+---
+
+## 4. Route Optimization
+
+The A* pathfinding algorithm computes the most efficient route while minimizing terrain traversal costs and respecting vehicle limitations.
+
+---
+
+## 5. Visualization & Analytics
+
+Calculated routes are displayed alongside interactive analytics including:
+
+- Distance
+- Estimated travel time
+- Fuel requirements
+- Terrain difficulty
+- Elevation profile
+- Cost distribution
+
+---
+
+# 🛠 Technology Stack
+
+| Category | Technologies |
+|-----------|--------------|
+| Frontend | React 18, TypeScript, Vite |
+| GIS | Leaflet |
+| State Management | Zustand |
+| Styling | Tailwind CSS |
+| Validation | Zod |
+| Notifications | Sonner |
+| Routing Algorithm | A* Pathfinding |
+| Elevation Data | NASA SRTM, Copernicus DEM |
+| Weather | Open-Meteo API |
+| Mapping | OpenStreetMap |
+| Routing Fallback | OSRM |
+
+---
+
+# 🚀 Getting Started
+
+## Prerequisites
+
+- Node.js 16+
+- npm or Yarn
+
+---
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/SyedTWasti/Pakistan-Terrain-Mobility-Modelling.git
+
+cd Pakistan-Terrain-Mobility-Modelling
+```
+
+Install dependencies:
+
+```bash
+npm install --legacy-peer-deps
+```
+
+Create an environment file:
+
+```bash
+cp .env.example .env
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Application:
+
+```
+http://localhost:5173
+```
+
+---
+
+## Production Build
+
+```bash
+npm run build
+
+npm run preview
+```
+
+---
+
+# 📁 Project Structure
+
+```text
+src/
+│
+├── app/
+├── components/
+├── features/
+│   ├── gis/
+│   ├── routing/
+│   ├── simulation/
+│   └── analytics/
+│
+├── services/
+├── security/
+├── store/
+├── config/
+├── types/
+├── utils/
+└── styles/
+```
+
+---
+
+# 🌐 Data Sources
+
+TerraMove AI integrates several open geospatial services:
+
+- **OpenStreetMap**
+- **NASA SRTM DEM**
+- **Copernicus DEM**
+- **Open-Meteo API**
+- **OSRM Routing Engine**
+
+---
+
+# 🔒 Security Features
+
+The platform follows a security-first architecture including:
+
+- DOMPurify XSS protection
+- Runtime validation using Zod
+- API rate limiting
+- Secure environment configuration
+- Request sanitization
+- Secure cookie handling
+- Centralized API management
+
+---
+
+# 📈 Performance Goals
+
+Designed for responsive GIS applications:
+
+- Map loading under **3 seconds**
+- Route generation under **10 seconds**
+- Cached API responses under **500 ms**
+- Optimized production bundle
+
+---
+
+# 🚧 Future Enhancements
+
+Upcoming capabilities include:
+
+- Real-time satellite imagery
+- AI mobility prediction models
+- Machine learning terrain classification
+- 3D terrain visualization
+- Drone imagery integration
+- Collaborative routing using WebSockets
+- Offline GIS support
+- Custom vehicle editor
+- Advanced simulation engine
+- Cloud deployment
+
+---
+
+# 💡 Potential Applications
+
+TerraMove AI is suitable for:
+
+- Military Mobility Planning
+- Disaster Response
+- Emergency Logistics
+- Humanitarian Operations
+- Infrastructure Planning
+- Mining Operations
+- Forestry Management
+- Environmental Monitoring
+- Search & Rescue
+- Autonomous Vehicle Research
+
+---
+
+# 👨‍💻 Author
+
+**Syed Tuaha Wasti**
+
+GIS Engineer • GeoAI Developer • Full Stack Developer • Spatial Intelligence Enthusiast
+
+---
+
+# 📄 License
+
+See **ATTRIBUTIONS.md** for third-party dependencies and acknowledgements.
+
+This project is intended as a production-grade reference implementation for terrain mobility modeling and geospatial intelligence.
